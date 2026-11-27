@@ -1,0 +1,1 @@
+window.INITIAL_NAMES=['Vynne', 'Ayu', 'Nurul', 'ziha', 'Harith', 'Jeff', 'yaya', 'Sue', 'YS Lee', 'Aliah', 'Bee Bee', 'Ms.Wong', 'Jacky', 'Ms.Lim', 'Verain', 'Ailee', 'Ijat', 'Jennifer', 'Gan', 'Carina', 'Gavin', 'Ms.Oh', 'Evelynn', 'Mr.Chan', 'Adam', 'Raudah', 'Huisin', 'Mr.Loh', 'Jenny', 'Chandran', 'Grace'];

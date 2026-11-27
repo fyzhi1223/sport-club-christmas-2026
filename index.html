@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sport Club Christmas 2026 — QR Check-in</title>
+<style>
+:root{--green:#14532d;--red:#b91c1c;--gold:#d4a017;--bg:#fffaf0}
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,Arial;background:var(--bg);color:#222}
+header{background:linear-gradient(120deg,#7f1d1d,#14532d);color:white;text-align:center;padding:24px 16px}
+header h1{margin:0;font-size:clamp(1.5rem,4vw,2.3rem)}header p{margin:8px 0 0}
+main{max-width:900px;margin:22px auto;padding:0 14px;display:grid;gap:18px}
+.card{background:white;border-radius:14px;padding:18px;box-shadow:0 3px 15px #0001;border:1px solid #eee}
+h2{margin:0 0 12px;color:var(--green)}button,input{font:inherit;padding:11px 13px;border-radius:8px}
+button{border:0;background:var(--green);color:white;cursor:pointer;font-weight:650}button.secondary{background:#555}button.red{background:var(--red)}
+.row{display:flex;gap:8px;flex-wrap:wrap}input{border:1px solid #bbb;flex:1;min-width:190px}
+#reader{width:100%;max-width:520px;margin:12px auto}#status{margin-top:12px;padding:12px;border-radius:8px;background:#f3f4f6}
+.good{background:#dcfce7!important;color:#14532d}.warn{background:#fee2e2!important;color:#7f1d1d}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:9px;border-bottom:1px solid #eee}th{background:#f8fafc}
+.small{font-size:.9rem;color:#555}.count{font-weight:700;color:var(--red)}
+</style>
+</head>
+<body>
+<header><h1>🎄 Sport Club Christmas Event 2026</h1><p>QR Code Participant Check-in</p></header>
+<main>
+<section class="card">
+<h2>Scan participant QR code</h2>
+<p class="small">Allow camera access, then scan a QR code containing a participant ID (for example, <b>SC26-001</b>). You can also enter the ID manually.</p>
+<div class="row"><button id="start">Start camera</button><button id="stop" class="secondary">Stop camera</button></div>
+<div id="reader"></div>
+<div class="row"><input id="manual" placeholder="Enter QR / participant ID (e.g. SC26-001)"><button id="check">Check in</button></div>
+<div id="status" role="status">Ready to scan.</div>
+</section>
+<section class="card">
+<h2>Attendance <span class="count" id="count">0 / 31 checked in</span></h2>
+<div class="row"><input id="search" placeholder="Search participant name or ID"><button id="export" class="secondary">Export attendance CSV</button></div>
+<table><thead><tr><th>ID</th><th>Participant</th><th>Status</th><th>Time</th></tr></thead><tbody id="list"></tbody></table>
+<p class="small">Attendance is saved in this browser on this device. This standalone page does not sync check-ins between multiple phones/computers.</p>
+</section>
+</main>
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script>
+const names=["Vynne","Ayu","Nurul","ziha","Harith","Jeff","yaya","Sue","YS Lee","Aliah","Bee Bee","Ms.Wong","Jacky","Ms.Lim","Verain","Ailee","Ijat","Jennifer","Gan","Carina","Gavin","Ms.Oh","Evelynn","Mr.Chan","Adam","Raudah","Huisin","Mr.Loh","Jenny","Chandran","Grace"];
+const people=names.map((name,i)=>({id:`SC26-${String(i+1).padStart(3,"0")}`,name}));
+const key="sc26-checkins";
+let checkins=JSON.parse(localStorage.getItem(key)||"{}");
+const status=document.getElementById("status");
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const rows=people.filter(p=>(p.name+" "+p.id).toLowerCase().includes(q));
+ document.getElementById("list").innerHTML=rows.map(p=>{let c=checkins[p.id];return `<tr><td>${p.id}</td><td>${p.name}</td><td>${c?"Checked in":"Not yet"}</td><td>${c?new Date(c).toLocaleString():"—"}</td></tr>`}).join("");
+ document.getElementById("count").textContent=`${Object.keys(checkins).length} / ${people.length} checked in`;
+}
+function checkIn(raw){
+ const id=raw.trim().toUpperCase();
+ const p=people.find(x=>x.id===id || x.name.toUpperCase()===id);
+ if(!p){status.className="warn";status.textContent=`No participant found for “${raw}”. Check the QR value or enter an ID such as SC26-001.`;return;}
+ if(checkins[p.id]){status.className="warn";status.textContent=`Already checked in: ${p.name} (${p.id}) at ${new Date(checkins[p.id]).toLocaleString()}.`;return;}
+ checkins[p.id]=new Date().toISOString();localStorage.setItem(key,JSON.stringify(checkins));
+ status.className="good";status.textContent=`✓ Checked in: ${p.name} (${p.id})`;document.getElementById("manual").value="";render();
+}
+document.getElementById("check").onclick=()=>checkIn(document.getElementById("manual").value);
+document.getElementById("manual").addEventListener("keydown",e=>{if(e.key==="Enter")checkIn(e.target.value)});
+document.getElementById("search").oninput=render;
+document.getElementById("export").onclick=()=>{
+ const lines=[["ID","Name","Status","Check-in time"],...people.map(p=>[p.id,p.name,checkins[p.id]?"Checked in":"Not yet",checkins[p.id]||""])];
+ const csv=lines.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="sport-club-2026-attendance.csv";a.click();URL.revokeObjectURL(a.href);
+};
+let scanner;
+document.getElementById("start").onclick=async()=>{
+ if(!window.Html5Qrcode){status.className="warn";status.textContent="Scanner library did not load. Check internet connection.";return;}
+ try{scanner=new Html5Qrcode("reader");await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:250,height:250}},text=>{checkIn(text);},()=>{});status.className="";status.textContent="Camera active — point it at a participant QR code.";}
+ catch(e){status.className="warn";status.textContent="Could not start camera. Use HTTPS (GitHub Pages), allow camera permission, or enter the ID manually. "+e;}
+};
+document.getElementById("stop").onclick=async()=>{if(scanner&&scanner.isScanning){await scanner.stop();status.className="";status.textContent="Camera stopped.";}};
+render();
+</script>
+</body></html>

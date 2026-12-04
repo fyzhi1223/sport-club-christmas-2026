@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sports Club Christmas 2026 – Check-in & Gift Exchange</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{--bg:#f1f5f0;--card:#fff;--ink:#12201c;--mute:#5a6b65;--pine:#12372f;--red:#c8342b;--tape:#f2c230;--line:#d5ddd8;--on-pine:#f1f5f0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1714;--card:#16251f;--ink:#e8efeb;--mute:#9fb2aa;--pine:#0a2520;--line:#2a3d36}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+header{background:var(--pine);color:var(--on-pine);padding:28px 20px 0;border-bottom:6px solid var(--tape)}
+.wrap{max-width:760px;margin:0 auto}
+h1{font:800 clamp(34px,8vw,56px)/.95 "Barlow Condensed","Arial Narrow",Impact,sans-serif;margin:0 0 6px;letter-spacing:.5px}
+header p{margin:0 0 18px;opacity:.8}
+nav{display:flex;gap:4px}
+nav button{flex:1;font:800 20px "Barlow Condensed","Arial Narrow",sans-serif;padding:10px;border:0;background:transparent;color:var(--on-pine);opacity:.65;cursor:pointer;border-radius:8px 8px 0 0}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:20px}
+.stats{display:flex;gap:10px;margin-bottom:16px}
+.stats{flex-wrap:wrap}.stat{flex:1 1 90px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font:800 32px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.stat span{color:var(--mute);font-size:14px}
+form.add{display:grid;grid-template-columns:2fr 1.2fr auto;gap:8px;margin-bottom:12px}
+input[type=text],input[type=search]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+button.btn{font:800 18px "Barlow Condensed","Arial Narrow",sans-serif;padding:10px 16px;border:0;border-radius:8px;background:var(--red);color:#fff;cursor:pointer}
+button.alt{background:var(--pine);color:var(--on-pine)}
+button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+ul{list-style:none;margin:12px 0 0;padding:0}
+li.row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+li.row.in{border-left:6px solid var(--pine)}
+.nm{flex:1;min-width:0}.nm b{display:block;overflow-wrap:anywhere}.nm small{color:var(--mute)}
+.chk{font:800 16px "Barlow Condensed","Arial Narrow",sans-serif;padding:8px 14px;border-radius:999px;border:2px solid var(--pine);background:transparent;color:var(--ink);cursor:pointer}
+.chk[aria-pressed=true]{background:var(--pine);color:var(--on-pine)}
+.x{background:none;border:0;color:var(--mute);font-size:20px;cursor:pointer;padding:4px 8px}
+.opt{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:8px 0 14px;color:var(--mute)}
+.opt label{display:flex;gap:6px;align-items:center}
+.empty{color:var(--mute);padding:18px;border:2px dashed var(--line);border-radius:10px;text-align:center}
+.rev{min-width:130px;text-align:right;font-weight:600}
+.hide{display:none}
+@media(max-width:520px){form.add{grid-template-columns:1fr 1fr}form.add button{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Sports Club Christmas 2026</h1>
+<p>Check guests in at the door, then draw the gift exchange.</p>
+<nav role="tablist">
+<button role="tab" id="t1" aria-selected="true" aria-controls="p1">Check-in</button>
+<button role="tab" id="t2" aria-selected="false" aria-controls="p2">Gift exchange</button>
+</nav></div></header>
+<main><div class="wrap">
+<section id="p1" role="tabpanel" aria-labelledby="t1">
+<div class="stats">
+<div class="stat"><b id="sReg">0</b><span>Registered</span></div>
+<div class="stat"><b id="sIn">0</b><span>Checked in</span></div>
+<div class="stat"><b id="sGift">0</b><span>In gift exchange</span></div>
+</div>
+<form class="add" id="addForm">
+<input type="text" id="fName" placeholder="Full name" aria-label="Full name" required>
+<input type="text" id="fTeam" placeholder="Team (optional)" aria-label="Team">
+<button class="btn" type="submit">Register</button>
+</form>
+<input type="search" id="q" placeholder="Search guests" aria-label="Search guests">
+<button class="btn ghost" id="resetIn" type="button" style="margin-top:8px">Reset all check-ins</button>
+<button class="btn alt" id="reload" type="button" style="margin-top:8px">Reload original name list</button>
+<ul id="list"></ul>
+</section>
+<section id="p2" role="tabpanel" aria-labelledby="t2" class="hide">
+<p>Only checked-in guests are drawn. Results show right after the draw.</p>
+<div class="opt"><label><input type="checkbox" id="diff"> Avoid matching people from the same team</label></div>
+<button class="btn" id="draw">Draw names</button>
+<button class="btn ghost" id="reset">Clear draw</button>
+<p id="msg" role="status" style="color:var(--red);font-weight:600"></p>
+<ul id="draws"></ul>
+</section>
+</div></main>
+<script>
+(function(){
+var KEY="sc-xmas-2026-v2";var NAMES=[["Vynne",1],["Ayu",1],["Nurul",1],["Ziha",1],["Harith",0],["Jeff",1],["Yaya",1],["Sue",1],["YS Lee",1],["Aliah",1],["Bee Bee",1],["Ms.Wong",1],["Jacky",1],["Ms.Lim",1],["Verain",1],["Ailee",1],["Ijat",1],["Jennifer",1],["Gan",1],["Carina",1],["Gavin",1],["Ms.Oh",1],["Evelynn",1],["Mr.Chan",1],["Adam",0],["Raudah",1],["Huisin",0],["Mr.Loh",1],["Jenny",1],["Chandran",0],["Grace",1]];
+var S={guests:NAMES.map(function(a,i){return{id:i+1,name:a[0],team:"",gift:true,in:false,paid:!!a[1]}}),draw:{}};
+try{var r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var $=function(i){return document.getElementById(i)};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function tab(n){[1,2].forEach(function(i){$("p"+i).classList.toggle("hide",i!==n);$("t"+i).setAttribute("aria-selected",i===n)});if(n===2)renderDraw()}
+$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};
+function render(){
+ var q=$("q").value.trim().toLowerCase(),ul=$("list");ul.textContent="";
+ var g=S.guests.filter(function(x){return !q||(x.name+" "+x.team).toLowerCase().indexOf(q)>-1});
+ if(!g.length){ul.appendChild(el("li","empty",S.guests.length?"No guest matches that search.":"No guests yet. Register the first guest above."))}
+ g.forEach(function(x){
+  var li=el("li","row"+(x.in?" in":"")),n=el("div","nm");
+  n.appendChild(el("b",0,x.name));n.appendChild(el("small",0,(x.team||"No team")+(x.in?" · Checked in":"")));
+  var b=el("button","chk",x.in?"Uncheck":"Check in");b.setAttribute("aria-pressed",!!x.in);
+  b.onclick=function(){if(x.in)S.draw={};x.in=!x.in;save();render()};
+  var d=el("button","x","×");d.setAttribute("aria-label","Remove "+x.name);
+  d.onclick=function(){if(S.guests.length&&window.confirm===undefined||true){S.guests=S.guests.filter(function(y){return y!==x});S.draw={};save();render()}};
+  li.append(n,b,d);ul.appendChild(li)});
+ $("sReg").textContent=S.guests.length;
+ $("sIn").textContent=S.guests.filter(function(x){return x.in}).length;
+ $("sGift").textContent=pool().length}
+function pool(){return S.guests.filter(function(x){return x.in})}
+$("addForm").onsubmit=function(e){e.preventDefault();var n=$("fName").value.trim();if(!n)return;
+ S.guests.push({id:Date.now()+Math.random(),name:n,team:$("fTeam").value.trim(),in:false});
+ $("fName").value="";save();render();$("fName").focus()};
+$("q").oninput=render;
+var lt;$("reload").onclick=function(){var b=this,t="Reload original name list";if(b.dataset.c){clearTimeout(lt);delete b.dataset.c;b.textContent=t;S={guests:NAMES.map(function(a,i){return{id:i+1,name:a[0],team:"",in:false}}),draw:{}};save();render();return}
+ b.dataset.c=1;b.textContent="Tap again to confirm";lt=setTimeout(function(){delete b.dataset.c;b.textContent=t},4000)};
+var rt;$("resetIn").onclick=function(){var b=this;if(b.dataset.c){clearTimeout(rt);delete b.dataset.c;b.textContent="Reset all check-ins";S.guests.forEach(function(x){x.in=false});S.draw={};save();render();return}
+ b.dataset.c=1;b.textContent="Tap again to confirm";rt=setTimeout(function(){delete b.dataset.c;b.textContent="Reset all check-ins"},4000)};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+$("draw").onclick=function(){
+ var p=pool(),m=$("msg");m.textContent="";
+ if(p.length<3){m.textContent="Check in at least 3 guests.";return}
+ var diff=$("diff").checked,res=null;
+ for(var t=0;t<2000&&!res;t++){var s=shuffle(p),ok=true;
+  for(var i=0;i<p.length;i++){var a=p[i],b=s[i];if(a===b||(diff&&a.team&&a.team===b.team)){ok=false;break}}
+  if(ok)res=s.map(function(b,i){return[p[i].id,b.id]})}
+ if(!res){m.textContent="No valid draw with the team rule. Turn it off or check in more guests.";return}
+ S.draw={};res.forEach(function(r){S.draw[r[0]]=r[1]});save();renderDraw()};
+$("reset").onclick=function(){S.draw={};save();renderDraw()};
+function byId(id){return S.guests.filter(function(x){return x.id===id})[0]}
+function renderDraw(){
+ var ul=$("draws");ul.textContent="";var ids=Object.keys(S.draw);
+ if(!ids.length){ul.appendChild(el("li","empty","No draw yet. Press Draw names once guests are checked in."));return}
+ pool().forEach(function(g){var rid=S.draw[g.id];if(rid==null)return;
+  var li=el("li","row"),n=el("div","nm");n.appendChild(el("b",0,g.name));
+  var out=el("div","rev","Gives to: "+(byId(rid)||{name:"?"}).name);
+  li.append(n,out);ul.appendChild(li)})}
+render();
+})();
+</script>
+</body>
+</html>
